@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>카카오톡 채널 연동 (채널추가 + 채팅 폴백)</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    body { margin:0; height:100dvh; display:grid; place-items:center;
+           font-family: system-ui, -apple-system, "Noto Sans KR", sans-serif; background:#f5f7fa; }
+    .wrap { text-align:center; display:flex; flex-direction:column; gap:16px; }
+    .btn { display:inline-block; padding:14px 22px; border-radius:12px; font-weight:800;
+           border:1px solid #e5e7eb; background:#fee500; text-decoration:none; color:#2d1e1e; }
+    small { color:#6b7280 }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>카카오톡 채널 연동 테스트</h1>
+
+    <!-- ✅ 반드시 한 줄로, 직따옴표 사용, 제대로 닫기 -->
+    <div id="kakao-talk-channel-add-button" data-channel-public-id="_gqsfn" data-size="large" data-support-multiple-densities="true"></div>
+
+    <!-- 채팅 버튼 -->
+    <div
+      id="kakao-talk-channel-chat-button"
+      data-channel-public-id="_gqsfn"
+      data-title="consult"
+      data-size="small"
+      data-color="yellow"
+      data-shape="mobile"
+      data-support-multiple-densities="true"
+    ></div>
+
+    <!-- 카카오톡 공유 버튼 (이미지 사용) -->
+    <a href="https://pf.kakao.com/_gqsfn/chat" target="_blank" rel="noopener" class="kakao-share-btn">
+      <img src="kakaotalk_sharing_btn/kakaotalk_sharing_btn_medium.png" alt="카카오톡 공유" style="cursor: pointer; border: none; outline: none;">
+    </a>
+
+    <!-- 폴백: /chat 직링크 -->
+    <a id="fallbackChat" class="btn" href="https://pf.kakao.com/_gqsfn/chat" target="_blank" rel="noopener">카카오톡 1:1 채팅으로 바로 이동</a>
+    <small>* 채널추가 버튼이 렌더링되지 않으면 폴백 버튼으로 확인</small>
+  </div>
+
+  <!-- 카카오 채널 플러그인(앱 키 불필요, 비동기 로더 + 콜백) -->
+  <script>
+    const CHANNEL_ID = "_gqsfn";
+
+    window.kakaoAsyncInit = function () {
+      try {
+        // 채널 추가 버튼
+        Kakao.Channel.createAddChannelButton({
+          container: "#kakao-talk-channel-add-button",
+          channelPublicId: CHANNEL_ID
+        });
+        
+        // 채팅 버튼
+        Kakao.Channel.createChatButton({
+          container: '#kakao-talk-channel-chat-button',
+        });
+        
+        document.getElementById("fallbackChat").href = "https://pf.kakao.com/" + CHANNEL_ID + "/chat";
+      } catch (e) {
+        console.log("Channel button render failed:", e);
+      }
+    };
+
+    (function (d, s, id) {
+      if (d.getElementById(id)) return;
+      var js = d.createElement(s); js.id = id;
+      js.src = "https://t1.kakaocdn.net/kakao_js_sdk/2.7.4/kakao.channel.min.js";
+      js.integrity = "sha384-8oNFBbAHWVovcMLgR+mLbxqwoucixezSAzniBcjnEoumhfIbMIg4DrVsoiPEtlnt";
+      js.crossOrigin = "anonymous";
+      var fjs = d.getElementsByTagName(s)[0]; fjs.parentNode.insertBefore(js, fjs);
+    })(document, "script", "kakao-js-sdk");
+  </script>
+</body>
+</html>
